@@ -475,7 +475,7 @@ const STORAGE = {
 
     function renderProductMedia(prod) {
       if (prod.imageData && typeof prod.imageData === 'string' && prod.imageData.startsWith('data:image')) {
-        return `<img src="${escAttr(prod.imageData)}" alt="${escAttr(prod.name)}" onerror="this.style.display='none'" class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-2xl mx-auto border border-trophy-gold/50 shadow-md" />`;
+        return `<img src="${escAttr(prod.imageData)}" alt="${escAttr(prod.name)}" onerror="this.style.display='none'" class="product-card-img w-full h-56 sm:h-64 object-cover rounded-2xl mx-auto border border-trophy-gold/50 shadow-md" />`;
       }
       return getArtSvg(prod.art);
     }
@@ -1039,8 +1039,19 @@ const STORAGE = {
       appState.cart = [];
       writeJson(STORAGE.CART, appState.cart);
 
+      appState.customerDraft = { name: '', phone: '', address: '', notes: '' };
+      writeJson(STORAGE.CUSTOMER_DRAFT, appState.customerDraft);
+      ['cartCustName', 'cartCustPhone', 'cartCustAddress', 'cartCustNotes'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
       const paidInp = document.getElementById('cartPaidInput');
       if (paidInp) paidInp.value = '0';
+      const shipInp = document.getElementById('cartShippingInput');
+      if (shipInp) shipInp.value = '0';
+      const discInp = document.getElementById('cartDiscountInput');
+      if (discInp) discInp.value = '0';
 
       renderCatalogGrid();
       renderCartAndTotals();
@@ -1387,7 +1398,7 @@ const STORAGE = {
             <label for="admProdImageFile" class="block font-extrabold text-slate-800">تحميل صورة منتج من الجهاز</label>
             <input id="admProdImageFile" type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="w-full text-xs text-slate-600 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-trophy-navy file:text-trophy-gold file:font-black cursor-pointer" />
             <div id="admImagePreviewBox" class="pt-1">
-              ${appState.uploadedProductImage ? `<img src="${escAttr(appState.uploadedProductImage)}" alt="معاينة" class="w-20 h-20 object-cover rounded-xl border border-slate-300" />` : `<span class="text-[11px] text-slate-400">لم يتم اختيار صورة (سيتم عرض رسم الجائزة الافتراضي)</span>`}
+              ${appState.uploadedProductImage ? `<img src="${escAttr(appState.uploadedProductImage)}" alt="معاينة" class="w-36 h-36 object-cover rounded-2xl border border-slate-300 shadow-xs" />` : `<span class="text-[11px] text-slate-400">لم يتم اختيار صورة (سيتم عرض رسم الجائزة الافتراضي)</span>`}
             </div>
           </div>
 
@@ -1550,7 +1561,7 @@ const STORAGE = {
           appState.uploadedProductImage = String(e?.target?.result || '');
           const box = document.getElementById('admImagePreviewBox');
           if (box && appState.uploadedProductImage) {
-            box.innerHTML = `<img src="${escAttr(appState.uploadedProductImage)}" alt="معاينة الصورة" class="w-20 h-20 object-cover rounded-xl border border-slate-300" />`;
+            box.innerHTML = `<img src="${escAttr(appState.uploadedProductImage)}" alt="معاينة الصورة" class="w-36 h-36 object-cover rounded-2xl border border-slate-300 shadow-xs" />`;
           }
         };
         reader.readAsDataURL(file);
@@ -2677,8 +2688,28 @@ function applyRemoteKeyToState(key, parsed) {
   }
 }
 
+
+function setFirebaseCloudStatus(state, message) {
+  const badge = document.getElementById('firebaseCloudStatus');
+  if (!badge) return;
+  if (state === 'connected') {
+    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message || 'متصل بقاعدة بيانات Firebase السحابية'}</span>`;
+  } else if (state === 'error') {
+    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-400/40';
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${message || 'تعذر الاتصال بـ Firebase السحابية'}</span>`;
+  } else {
+    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500/15 text-amber-300 border border-amber-400/30';
+    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>${message || 'جاري الاتصال بـ Firebase...'}</span>`;
+  }
+}
+
 function initFirebaseRealtimeSync() {
-  if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) return;
+  if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) {
+    setFirebaseCloudStatus('connecting', 'جاري تهيئة Firebase...');
+    return;
+  }
+  setFirebaseCloudStatus('connected', 'متصل بقاعدة بيانات Firebase السحابية');
   const { db, doc, onSnapshot } = window.MS_FIREBASE;
 
   FIREBASE_SYNC_KEYS.forEach((key) => {
@@ -2709,7 +2740,7 @@ function initFirebaseRealtimeSync() {
           }
         }
       },
-      (err) => console.warn('Firestore snapshot listener error:', key, err)
+      (err) => { console.warn('Firestore snapshot listener error:', key, err); setFirebaseCloudStatus('error', 'خطأ في مزامنة Firebase السحابية'); }
     );
   });
 }

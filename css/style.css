@@ -169,3 +169,41 @@ textarea {
 #splashScreen .splash-progress-bar {
   animation: progressLoad 1.4s ease-in-out forwards;
 }
+
+
+/* =====================================================================
+   LARGE PRODUCT IMAGES, MOBILE HEADER & FIREBASE STATUS POLISH
+   ===================================================================== */
+#productsGrid .product-card-img,
+#productsGrid img {
+  width: 100% !important;
+  height: 230px !important;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+@media (max-width: 639px) {
+  #productsGrid {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+  #productsGrid .product-card-img,
+  #productsGrid img {
+    height: 260px !important;
+  }
+  header .h-16 {
+    height: auto !important;
+    min-height: 60px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  #headerStoreSub {
+    display: none !important;
+  }
+  #headerStoreName {
+    font-size: 13px !important;
+    max-width: 130px;
+  }
+}
