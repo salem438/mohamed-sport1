@@ -791,8 +791,11 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getFirestore,
+      collection,
       doc,
       setDoc,
+      deleteDoc,
+      getDocs,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -812,8 +815,11 @@
 
     window.MS_FIREBASE = {
       db,
+      collection,
       doc,
       setDoc,
+      deleteDoc,
+      getDocs,
       onSnapshot,
       ready: true
     };

@@ -248,8 +248,9 @@ const STORAGE = {
       deferredPwaPrompt: null
     };
 
+    const PRODUCTS_COLLECTION = 'store_products';
+
     const FIREBASE_SYNC_KEYS = new Set([
-      STORAGE.PRODUCTS,
       STORAGE.CATEGORIES,
       STORAGE.MATERIALS,
       STORAGE.ORDERS,
@@ -270,8 +271,66 @@ const STORAGE = {
 
     let __isRemoteApplying = false;
 
+    function saveProductsLocalCache(products) {
+      try {
+        window.localStorage.setItem(STORAGE.PRODUCTS, JSON.stringify(products));
+      } catch (_e) {
+        try {
+          // If localStorage quota is full due to base64 images, cache lightweight metadata locally
+          const slim = products.map((p) => ({ ...p, imageData: '' }));
+          window.localStorage.setItem(STORAGE.PRODUCTS, JSON.stringify(slim));
+        } catch (_e2) {}
+      }
+    }
+
+    function pushSingleProductToFirebase(product) {
+      if (__isRemoteApplying || !product || product.id === undefined || product.id === null) return;
+      if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) return;
+      try {
+        const { db, doc, setDoc } = window.MS_FIREBASE;
+        setDoc(
+          doc(db, PRODUCTS_COLLECTION, String(product.id)),
+          {
+            ...product,
+            id: Number(product.id),
+            updatedAt: new Date().toISOString()
+          },
+          { merge: true }
+        ).catch((err) => {
+          console.warn('Firebase product save error:', product.id, err);
+          showToast('⚠️ تعذر مزامنة المنتج سحابياً — تأكد من حجم الصورة أو الاتصال بالإنترنت');
+        });
+      } catch (e) {
+        console.warn('Firebase product write exception:', e);
+      }
+    }
+
+    function deleteSingleProductFromFirebase(productId) {
+      if (__isRemoteApplying || productId === undefined || productId === null) return;
+      if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) return;
+      try {
+        const { db, doc, deleteDoc } = window.MS_FIREBASE;
+        deleteDoc(doc(db, PRODUCTS_COLLECTION, String(productId))).catch((err) => {
+          console.warn('Firebase product delete error:', productId, err);
+        });
+      } catch (e) {
+        console.warn('Firebase product delete exception:', e);
+      }
+    }
+
+    function pushAllProductsIndividuallyToFirebase(products) {
+      if (!Array.isArray(products)) return;
+      products.forEach((p) => pushSingleProductToFirebase(p));
+    }
+
     function pushKeyToFirebase(key, val) {
-      if (__isRemoteApplying || !FIREBASE_SYNC_KEYS.has(key)) return;
+      if (__isRemoteApplying) return;
+      if (key === STORAGE.PRODUCTS) {
+        saveProductsLocalCache(val);
+        pushAllProductsIndividuallyToFirebase(val);
+        return;
+      }
+      if (!FIREBASE_SYNC_KEYS.has(key)) return;
       if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) return;
       try {
         const { db, doc, setDoc } = window.MS_FIREBASE;
@@ -299,6 +358,10 @@ const STORAGE = {
     }
 
     function writeJson(key, val) {
+      if (key === STORAGE.PRODUCTS) {
+        saveProductsLocalCache(val);
+        return;
+      }
       try {
         window.localStorage.setItem(key, JSON.stringify(val));
       } catch (_e) {}
@@ -1068,9 +1131,10 @@ const STORAGE = {
         if (prod) {
           prod.stock = Math.max(0, Number(prod.stock) - Number(item.qty));
           logStockMovement(prod.id, prod.name, -Number(item.qty), 'بيع / إصدار فاتورة');
+          pushSingleProductToFirebase(prod);
         }
       });
-      writeJson(STORAGE.PRODUCTS, appState.products);
+      saveProductsLocalCache(appState.products);
 
       const totalCost = appState.cart.reduce((sum, i) => sum + Number(i.costPrice || 0) * Number(i.qty), 0);
       const netProfit = (totals.subtotal - totals.discountValue) - totalCost;
@@ -1607,6 +1671,46 @@ const STORAGE = {
       showToast(`تمت إضافة الخامة "${val}"`);
     }
 
+    function compressImageDataUrl(dataUrl, maxDim = 800, quality = 0.78) {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let w = img.width || maxDim;
+              let h = img.height || maxDim;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                resolve(dataUrl);
+                return;
+              }
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL('image/jpeg', quality);
+              resolve(compressed && compressed.length < dataUrl.length ? compressed : dataUrl);
+            } catch (_e) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        } catch (_e) {
+          resolve(dataUrl);
+        }
+      });
+    }
+
     function handleProductImageUpload(event) {
       const file = event?.target?.files?.[0];
       if (!file) return;
@@ -1616,8 +1720,10 @@ const STORAGE = {
       }
       try {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          appState.uploadedProductImage = String(e?.target?.result || '');
+        reader.onload = async (e) => {
+          const rawDataUrl = String(e?.target?.result || '');
+          const optimized = await compressImageDataUrl(rawDataUrl, 800, 0.78);
+          appState.uploadedProductImage = optimized;
           const box = document.getElementById('admImagePreviewBox');
           if (box && appState.uploadedProductImage) {
             box.innerHTML = `<img src="${escAttr(appState.uploadedProductImage)}" alt="معاينة الصورة" class="w-36 h-36 object-cover rounded-2xl border border-slate-300 shadow-xs" />`;
@@ -1661,6 +1767,7 @@ const STORAGE = {
           prod.description = description;
           if (appState.uploadedProductImage) prod.imageData = appState.uploadedProductImage;
           if (diff !== 0) logStockMovement(prod.id, prod.name, diff, 'تعديل مخزون الصنف');
+          pushSingleProductToFirebase(prod);
         }
         appState.editingProductId = null;
         appState.uploadedProductImage = '';
@@ -1681,15 +1788,17 @@ const STORAGE = {
           badge: 'جديد',
           art: category === 'medals' ? 'medals' : (category === 'plaques' ? 'crystal' : 'gold-cup'),
           imageData: appState.uploadedProductImage || '',
-          description: description || `صنف ${name} (${catObj ? catObj.label : category}) بخامة ${material} ومقاس ${size}.`
+          description: description || `صنف ${name} (${catObj ? catObj.label : category}) بخامة ${material} ومقاس ${size}.`,
+          createdAt: new Date().toISOString()
         };
         appState.products.unshift(newProd);
         logStockMovement(newProd.id, newProd.name, stock, 'رصيد افتتاحي لصنف جديد');
+        pushSingleProductToFirebase(newProd);
         appState.uploadedProductImage = '';
         showToast('تمت إضافة الصنف الجديد بنجاح');
       }
 
-      writeJson(STORAGE.PRODUCTS, appState.products);
+      saveProductsLocalCache(appState.products);
       applyBranding();
       renderNavigationAndFilters();
       renderCatalogGrid();
@@ -1707,7 +1816,8 @@ const STORAGE = {
 
     function deleteAdminProduct(id) {
       appState.products = appState.products.filter((p) => p.id !== id);
-      writeJson(STORAGE.PRODUCTS, appState.products);
+      saveProductsLocalCache(appState.products);
+      deleteSingleProductFromFirebase(id);
       renderNavigationAndFilters();
       renderCatalogGrid();
       renderAdminProductsTab();
@@ -1764,7 +1874,8 @@ const STORAGE = {
       const actualDelta = next - Number(prod.stock);
       prod.stock = next;
       if (actualDelta !== 0) logStockMovement(prod.id, prod.name, actualDelta, 'تعديل مباشر من المخزون');
-      writeJson(STORAGE.PRODUCTS, appState.products);
+      saveProductsLocalCache(appState.products);
+      pushSingleProductToFirebase(prod);
       renderCatalogGrid();
       renderAdminInventoryTab();
     }
@@ -2308,7 +2419,15 @@ const STORAGE = {
         reader.onload = (e) => {
           try {
             const data = JSON.parse(String(e?.target?.result || '{}'));
-            if (Array.isArray(data.products)) { appState.products = data.products; writeJson(STORAGE.PRODUCTS, appState.products); }
+            if (Array.isArray(data.products)) {
+              const incomingIds = new Set(data.products.map((p) => String(p.id)));
+              appState.products.forEach((oldP) => {
+                if (!incomingIds.has(String(oldP.id))) deleteSingleProductFromFirebase(oldP.id);
+              });
+              appState.products = data.products;
+              saveProductsLocalCache(appState.products);
+              pushAllProductsIndividuallyToFirebase(appState.products);
+            }
             if (Array.isArray(data.categories) && data.categories.length > 0) { appState.categories = data.categories; writeJson(STORAGE.CATEGORIES, appState.categories); }
             if (Array.isArray(data.materials)) { appState.materials = data.materials; writeJson(STORAGE.MATERIALS, appState.materials); }
             if (Array.isArray(data.orders)) { appState.orders = data.orders; writeJson(STORAGE.ORDERS, appState.orders); }
@@ -2763,14 +2882,98 @@ function setFirebaseCloudStatus(state, message) {
   }
 }
 
+function refreshUiAfterRemoteSync() {
+  if (typeof applyBranding === 'function') applyBranding();
+  if (typeof renderNavigationAndFilters === 'function') renderNavigationAndFilters();
+  if (typeof renderCatalogGrid === 'function') renderCatalogGrid();
+  if (typeof renderCartAndTotals === 'function') renderCartAndTotals();
+  if (
+    document.getElementById('adminDashboardModal') &&
+    !document.getElementById('adminDashboardModal').classList.contains('hidden') &&
+    typeof renderAdminTabContent === 'function'
+  ) {
+    renderAdminTabContent();
+  }
+}
+
+let __productsCollectionInitialized = false;
+
 function initFirebaseRealtimeSync() {
   if (!window.MS_FIREBASE || !window.MS_FIREBASE.ready) {
     setFirebaseCloudStatus('connecting', 'جاري تهيئة Firebase...');
     return;
   }
   setFirebaseCloudStatus('connected', 'متصل بقاعدة بيانات Firebase السحابية');
-  const { db, doc, onSnapshot } = window.MS_FIREBASE;
+  const { db, collection, doc, getDocs, onSnapshot } = window.MS_FIREBASE;
 
+  // 1. Real-time listener on 'store_products' collection (each product is an independent document)
+  onSnapshot(
+    collection(db, PRODUCTS_COLLECTION),
+    async (querySnap) => {
+      if (!querySnap.empty) {
+        const remoteProducts = [];
+        querySnap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data && data.name) {
+            remoteProducts.push({
+              ...data,
+              id: Number(data.id || docSnap.id)
+            });
+          }
+        });
+        // Sort newest added products first (by createdAt or descending id)
+        remoteProducts.sort((a, b) => {
+          const ta = a.createdAt ? Date.parse(a.createdAt) : Number(a.id || 0);
+          const tb = b.createdAt ? Date.parse(b.createdAt) : Number(b.id || 0);
+          return tb - ta;
+        });
+
+        __isRemoteApplying = true;
+        try {
+          appState.products = remoteProducts;
+          saveProductsLocalCache(remoteProducts);
+          refreshUiAfterRemoteSync();
+        } finally {
+          __isRemoteApplying = false;
+        }
+        __productsCollectionInitialized = true;
+        return;
+      }
+
+      // First-time migration if 'store_products' collection is still empty
+      if (!__productsCollectionInitialized) {
+        __productsCollectionInitialized = true;
+        try {
+          const legacySnap = await getDocs(collection(db, 'store_data'));
+          let legacyProducts = null;
+          legacySnap.forEach((d) => {
+            if (d.id === STORAGE.PRODUCTS && d.data() && d.data().value) {
+              try {
+                const parsed = JSON.parse(d.data().value);
+                if (Array.isArray(parsed) && parsed.length > 0) legacyProducts = parsed;
+              } catch (_e) {}
+            }
+          });
+          const seedList = legacyProducts || appState.products;
+          if (Array.isArray(seedList) && seedList.length > 0) {
+            appState.products = seedList;
+            saveProductsLocalCache(seedList);
+            pushAllProductsIndividuallyToFirebase(seedList);
+            refreshUiAfterRemoteSync();
+          }
+        } catch (migErr) {
+          console.warn('Products migration warning:', migErr);
+          pushAllProductsIndividuallyToFirebase(appState.products);
+        }
+      }
+    },
+    (err) => {
+      console.warn('Firestore products collection listener error:', err);
+      setFirebaseCloudStatus('error', 'خطأ في مزامنة المنتجات السحابية');
+    }
+  );
+
+  // 2. Real-time listeners for store settings, orders, categories, etc.
   FIREBASE_SYNC_KEYS.forEach((key) => {
     onSnapshot(
       doc(db, 'store_data', key),
@@ -2786,8 +2989,6 @@ function initFirebaseRealtimeSync() {
           const localVal = readJson(key, null);
           if (localVal !== null) {
             pushKeyToFirebase(key, localVal);
-          } else if (key === STORAGE.PRODUCTS) {
-            pushKeyToFirebase(key, appState.products);
           } else if (key === STORAGE.CATEGORIES) {
             pushKeyToFirebase(key, appState.categories);
           } else if (key === STORAGE.MATERIALS) {
