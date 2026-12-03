@@ -364,6 +364,11 @@ const STORAGE = {
     // PWA Setup (Safe for sandboxed/iframe previews)
     function initPwaSupport() {
       try {
+        const initialTopBtn = document.getElementById('pwaInstallTopBtn');
+        if (initialTopBtn) {
+          initialTopBtn.classList.remove('hidden');
+          initialTopBtn.classList.add('inline-flex');
+        }
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           appState.deferredPwaPrompt = e;
@@ -2409,6 +2414,27 @@ const STORAGE = {
     window.onLoginAccountChange = onLoginAccountChange;
     window.handleAdminLogin = handleAdminLogin;
     window.openProductFormModal = openProductFormModal;
+
+    function reopenSplash() {
+      try {
+        const sp = document.getElementById('splashScreen');
+        if (!sp) return;
+        sp.style.display = 'flex';
+        window.requestAnimationFrame(() => {
+          sp.classList.remove('opacity-0', 'pointer-events-none');
+        });
+      } catch (_e) {}
+    }
+
+    function welcomeGoToCategory(catId) {
+      dismissSplash();
+      filterByCategory(catId);
+      scrollToCatalog();
+    }
+
+    window.reopenSplash = reopenSplash;
+    window.welcomeGoToCategory = welcomeGoToCategory;
+
     window.closeProductFormModal = closeProductFormModal;
 
     // Attach the login action directly so the button works even when inline handlers are blocked.
@@ -2492,7 +2518,7 @@ const STORAGE = {
 
         window.setTimeout(() => {
           dismissSplash();
-        }, 1850);
+        }, 1400);
       } catch (err) {
         console.warn('Init warning:', err);
         dismissSplash();
@@ -2597,7 +2623,7 @@ const STORAGE = {
           const splash = document.getElementById('splashScreen');
           if (splash) splash.remove();
         }
-      }, 2200);
+      }, 1600);
     });
 
 window.addEventListener('error', function (event) {

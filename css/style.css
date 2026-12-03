@@ -96,3 +96,76 @@
         padding: 0 !important;
       }
     }
+
+
+/* =====================================================================
+   UI VISIBILITY, CONTRAST & RESPONSIVE POLISH ENHANCEMENTS
+   ===================================================================== */
+button,
+a,
+select,
+input,
+textarea {
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+}
+
+#categoryTabs,
+.adm-tab,
+#adminDashboardModal .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #d4af37 #f1f5f9;
+}
+
+#categoryTabs::-webkit-scrollbar,
+#adminDashboardModal .overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+#categoryTabs::-webkit-scrollbar-thumb,
+#adminDashboardModal .overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #d4af37;
+  border-radius: 9999px;
+}
+
+.adm-tab {
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+}
+
+#productsGrid article {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+#productsGrid article h3,
+#productsGrid article p,
+#productsGrid article span {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#cartDrawer,
+#adminDashboardModal > div,
+#productDetailsModal > div,
+#barcodeModal > div,
+#printZoneModal > div,
+#adminLoginModal > div,
+#ordersModal > div,
+#wishlistModal > div,
+#productFormModal > div {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+
+/* =====================================================================
+   WELCOME SPLASH SCREEN STYLES
+   ===================================================================== */
+#splashScreen {
+  backdrop-filter: blur(8px);
+}
+
+#splashScreen .splash-progress-bar {
+  animation: progressLoad 1.4s ease-in-out forwards;
+}

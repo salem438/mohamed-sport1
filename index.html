@@ -8,8 +8,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="محمد سبورت" />
   <title>محمد سبورت | MOHAMED SPORT — كؤوس وميداليات ودروع رياضية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script>
-tailwind.config = {
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
@@ -34,8 +36,7 @@ tailwind.config = {
         }
       }
     };
-</script>
-  <script src="https://cdn.tailwindcss.com"></script>
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -49,31 +50,52 @@ tailwind.config = {
   <!-- ===================================================================== -->
   <!-- SPLASH WELCOME SCREEN                                                -->
   <!-- ===================================================================== -->
-  <div id="splashScreen" class="fixed inset-0 z-[70] bg-gradient-to-br from-trophy-obsidian via-trophy-navy to-amber-950 text-white flex flex-col items-center justify-center p-5 champ-pattern transition-opacity duration-500">
-    <div class="max-w-md w-full text-center space-y-5 animate-modal-pop">
-      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-trophy-gold via-amber-400 to-amber-700 p-[2px] shadow-gold">
+  <div id="splashScreen" role="dialog" aria-modal="true" aria-labelledby="splashStoreTitle" class="fixed inset-0 z-[70] bg-gradient-to-br from-trophy-obsidian via-trophy-navy to-amber-950 text-white flex flex-col items-center justify-center p-5 champ-pattern transition-opacity duration-500">
+    <div class="max-w-lg w-full rounded-3xl bg-white/10 backdrop-blur-xl border border-trophy-gold/35 p-6 sm:p-8 text-center space-y-5 shadow-2xl animate-modal-pop">
+      <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-3xl bg-gradient-to-br from-trophy-gold via-amber-400 to-amber-700 p-[2px] shadow-gold">
         <div class="w-full h-full rounded-[22px] bg-trophy-navy flex items-center justify-center text-trophy-gold">
-          <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-4-5V5h4m10 8a5 5 0 004-5V5h-4M7 5h10v4a5 5 0 01-10 0V5z" />
           </svg>
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-trophy-gold/15 border border-trophy-gold/40 text-trophy-champagne text-xs font-extrabold">
-          أهلاً بكم في عالم البطولات والتكريم
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-trophy-gold/20 border border-trophy-gold/45 text-trophy-champagne text-xs font-extrabold">
+          <span>🏆</span>
+          <span>أهلاً بك في منصة البطولات والتكريم</span>
         </span>
         <h1 id="splashStoreTitle" class="text-2xl sm:text-4xl font-black text-white">محمد سبورت</h1>
         <p id="splashStoreSub" class="text-xs sm:text-sm font-bold text-trophy-gold">MOHAMED SPORT • كؤوس وميداليات ودروع رياضية</p>
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-md mx-auto">
+          مرحباً بك في متجر محمد سبورت لتجهيز الكؤوس والميداليات والدروع وباقات البطولات مع حفر ليزر مخصص وإدارة فورية للمخزون والفواتير.
+        </p>
       </div>
 
-      <div class="w-56 mx-auto h-1.5 rounded-full bg-white/15 overflow-hidden">
+      <div class="grid grid-cols-3 gap-2 text-[11px] font-black">
+        <button type="button" onclick="welcomeGoToCategory('cups')" class="py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-trophy-gold hover:text-slate-950 border border-white/15 transition">
+          🥇 الكؤوس
+        </button>
+        <button type="button" onclick="welcomeGoToCategory('medals')" class="py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-trophy-gold hover:text-slate-950 border border-white/15 transition">
+          🏅 الميداليات
+        </button>
+        <button type="button" onclick="welcomeGoToCategory('plaques')" class="py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-trophy-gold hover:text-slate-950 border border-white/15 transition">
+          💎 الدروع
+        </button>
+      </div>
+
+      <div class="w-60 mx-auto h-1.5 rounded-full bg-white/15 overflow-hidden">
         <div class="h-full bg-gradient-to-l from-trophy-champagne via-trophy-gold to-amber-500 splash-progress-bar"></div>
       </div>
 
-      <button type="button" onclick="dismissSplash()" class="px-6 py-2.5 rounded-xl bg-trophy-gold hover:bg-trophy-champagne text-slate-950 font-black text-xs sm:text-sm shadow-gold transition active:scale-95">
-        دخول المتجر الآن ←
-      </button>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        <button type="button" onclick="dismissSplash()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-trophy-gold hover:bg-trophy-champagne text-slate-950 font-black text-xs sm:text-sm shadow-gold transition active:scale-95">
+          دخول المتجر الآن ←
+        </button>
+        <button type="button" onclick="dismissSplash(); openAdminGate();" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-extrabold text-xs sm:text-sm transition">
+          ⚙️ لوحة التحكم
+        </button>
+      </div>
     </div>
   </div>
 
@@ -88,14 +110,17 @@ tailwind.config = {
         <span id="topBannerText" class="truncate">متاح على الكؤوس والدروع وباقات البطولات • تجهيز سريع لكؤوس وميداليات البطولات</span>
       </div>
       <div class="flex items-center gap-2 text-xs shrink-0">
-        <button id="pwaInstallTopBtn" type="button" onclick="triggerPwaInstall()" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black transition">
+        <button id="pwaInstallTopBtn" type="button" onclick="triggerPwaInstall()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black transition">
           <span>📲</span>
           <span>تثبيت التطبيق</span>
+        </button>
+        <button type="button" onclick="reopenSplash()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-trophy-champagne font-extrabold transition">
+          ✨ ترحيب
         </button>
         <button type="button" onclick="openAdminGate()" class="px-2.5 sm:px-3 py-1 rounded-lg bg-trophy-gold text-slate-950 font-black hover:bg-trophy-champagne transition">
           ⚙️ لوحة التحكم
         </button>
-        <a id="topWhatsappLink" href="https://wa.me/201100181646" target="_blank" rel="noopener noreferrer" class="hidden md:inline hover:text-emerald-300 font-bold transition">
+        <a id="topWhatsappLink" href="https://wa.me/201100181646" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 font-bold transition">
           واتساب: <span id="topWhatsappNumber">01100181646</span>
         </a>
       </div>
@@ -124,7 +149,7 @@ tailwind.config = {
               <span class="cart-badge-sync -top-2 -left-2 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-trophy-navy text-trophy-gold text-[10px] font-black flex items-center justify-center border border-white">0</span>
             </div>
             <span class="hidden sm:inline">السلة</span>
-            <span class="header-cart-total-sync hidden lg:inline-block bg-slate-950/10 px-2 py-0.5 rounded-md text-xs font-black">0 ج.م</span>
+            <span id="headerCartTotal" class="header-cart-total-sync inline-block bg-slate-950/10 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-black">0 ج.م</span>
           </button>
 
           <a href="#top" class="flex items-center gap-2 min-w-0 group">
@@ -173,7 +198,7 @@ tailwind.config = {
             type="button"
             onclick="openAdminGate()"
             title="لوحة التحكم"
-            class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 border border-slate-200 font-extrabold text-xs transition"
+            class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 border border-slate-200 font-extrabold text-xs transition"
           >
             <span>⚙️</span>
             <span>الإدارة</span>
