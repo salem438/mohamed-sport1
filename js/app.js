@@ -643,7 +643,7 @@ const STORAGE = {
         return `
           <article class="bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl transition flex flex-col justify-between overflow-hidden">
             <div>
-              <div class="h-40 sm:h-44 bg-gradient-to-b from-slate-900 via-trophy-navy to-amber-950 p-3.5 sm:p-4 flex flex-col justify-between text-white">
+              <div class="bg-gradient-to-b from-slate-900 via-trophy-navy to-amber-950 p-3.5 sm:p-4 flex flex-col gap-3 text-white">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-trophy-gold text-slate-950">${esc(p.material)}</span>
@@ -661,9 +661,9 @@ const STORAGE = {
                   </div>
                 </div>
 
-                <div>${renderProductMedia(p)}</div>
+                <div class="w-full overflow-hidden rounded-2xl">${renderProductMedia(p)}</div>
 
-                <div class="flex items-center justify-between text-[11px]">
+                <div class="flex items-center justify-between text-[11px] pt-1">
                   <span class="px-2 py-0.5 rounded-md font-extrabold ${inStock ? 'bg-emerald-950/80 text-emerald-300' : 'bg-rose-950/80 text-rose-200'}">
                     ${inStock ? `المخزون: ${p.stock}` : 'نفذ من المخزون'}
                   </span>
@@ -671,7 +671,7 @@ const STORAGE = {
                 </div>
               </div>
 
-              <div class="p-3.5 sm:p-4 space-y-1.5">
+              <div class="p-3.5 sm:p-4 space-y-1.5 bg-white relative z-10">
                 <span class="text-[11px] font-extrabold text-amber-800">${esc(p.categoryLabel)}</span>
                 <h3 class="font-black text-sm sm:text-base text-slate-900 line-clamp-1">${esc(p.name)}</h3>
                 <p class="text-xs text-slate-500 line-clamp-2">${esc(p.description)}</p>

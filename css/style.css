@@ -176,8 +176,9 @@ textarea {
    ===================================================================== */
 #productsGrid .product-card-img,
 #productsGrid img {
+  display: block;
   width: 100% !important;
-  height: 230px !important;
+  height: 210px !important;
   object-fit: cover;
   border-radius: 16px;
 }
@@ -189,7 +190,7 @@ textarea {
   }
   #productsGrid .product-card-img,
   #productsGrid img {
-    height: 260px !important;
+    height: 220px !important;
   }
   header .h-16 {
     height: auto !important;
