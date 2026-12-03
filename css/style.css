@@ -207,3 +207,22 @@ textarea {
     max-width: 130px;
   }
 }
+
+
+/* =====================================================================
+   TOP ANNOUNCEMENT BAR MOBILE VISIBILITY & PWA MODAL GUIDE
+   ===================================================================== */
+@media (max-width: 639px) {
+  #topBarActions {
+    width: 100%;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding-top: 2px;
+  }
+  #topBarActions > a,
+  #topBarActions > button,
+  #topBarActions > span {
+    font-size: 10.5px !important;
+    padding: 4px 8px !important;
+  }
+}

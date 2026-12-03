@@ -379,15 +379,31 @@ const STORAGE = {
           }
         });
 
+        const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0F172A"/><path d="M54 52h84v28a42 42 0 0 1-84 0V52zm24 94h36v14H78v-14zm12-16h12v16H90v-16zM38 56h12v18a20 20 0 0 1-12-18zm104 0h12a20 20 0 0 1-12 18V56z" fill="#D4AF37"/></svg>`);
         const manifestData = {
           name: appState.settings.storeName || 'محمد سبورت - كؤوس رياضية',
           short_name: 'محمد سبورت',
-          start_url: '.',
+          start_url: './',
+          scope: './',
           display: 'standalone',
           background_color: '#0F172A',
           theme_color: '#0F172A',
           dir: 'rtl',
-          lang: 'ar'
+          lang: 'ar',
+          icons: [
+            {
+              src: `data:image/svg+xml,${iconSvg}`,
+              sizes: '192x192',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            },
+            {
+              src: `data:image/svg+xml,${iconSvg}`,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
         };
 
         if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
@@ -413,17 +429,60 @@ const STORAGE = {
       } catch (_e) {}
     }
 
+    function openPwaInstallGuideModal() {
+      let guideModal = document.getElementById('pwaInstallGuideModal');
+      if (!guideModal) {
+        guideModal = document.createElement('div');
+        guideModal.id = 'pwaInstallGuideModal';
+        guideModal.className = 'fixed inset-0 z-[70] bg-slate-950/75 flex items-center justify-center p-4';
+        guideModal.innerHTML = `
+          <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-modal-pop" dir="rtl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
+                <span>📲</span>
+                <span>تثبيت تطبيق المتجر على الهاتف</span>
+              </h3>
+              <button type="button" onclick="document.getElementById('pwaInstallGuideModal')?.remove()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              إذا لم تظهر نافذة التثبيت التلقائية من المتصفح مباشرة، يمكنك تثبيت التطبيق كتطبيق مستقل على الشاشة الرئيسية بسهولة:
+            </p>
+            <div class="space-y-2.5 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+              <div><strong class="text-slate-900">• أندرويد (Chrome):</strong> اضغط على الثلاث نقاط <span class="font-black">(⋮)</span> بالأعلى ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</div>
+              <div><strong class="text-slate-900">• آيفون (Safari):</strong> اضغط على زر المشاركة <span class="font-black">(⬆️)</span> ثم اختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</div>
+            </div>
+            <button type="button" onclick="document.getElementById('pwaInstallGuideModal')?.remove()" class="w-full py-3 rounded-xl bg-trophy-navy hover:bg-trophy-gold text-white hover:text-slate-950 font-black text-xs sm:text-sm transition">
+              فهمت، إغلاق
+            </button>
+          </div>
+        `;
+        document.body.appendChild(guideModal);
+      }
+    }
+
     function triggerPwaInstall() {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        showToast('التطبيق مثبت ويعمل بالفعل على جهازك');
+        return;
+      }
       try {
-        if (appState.deferredPwaPrompt) {
-          appState.deferredPwaPrompt.prompt();
-          appState.deferredPwaPrompt.userChoice.then(() => {
+        if (appState.deferredPwaPrompt && typeof appState.deferredPwaPrompt.prompt === 'function') {
+          const promptEvt = appState.deferredPwaPrompt;
+          promptEvt.prompt();
+          promptEvt.userChoice.then((choiceResult) => {
             appState.deferredPwaPrompt = null;
-          }).catch(() => {});
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+              showToast('تم بدء تثبيت التطبيق بنجاح');
+            } else {
+              openPwaInstallGuideModal();
+            }
+          }).catch(() => {
+            openPwaInstallGuideModal();
+          });
           return;
         }
       } catch (_e) {}
-      showToast('لتثبيت التطبيق: من قائمة المتصفح (⋮ أو مشاركة) اختر "إضافة إلى الشاشة الرئيسية"');
+      openPwaInstallGuideModal();
     }
 
     function getCurrentUser() {
