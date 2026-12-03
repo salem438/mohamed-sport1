@@ -1,0 +1,98 @@
+* {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      padding-bottom: 76px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 0;
+      }
+    }
+
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-right {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-left {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-modal-pop {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes progressLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    .splash-progress-bar {
+      animation: progressLoad 1.8s ease-in-out forwards;
+    }
+
+    .champ-pattern {
+      background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .barcode-bars {
+      height: 44px;
+      background-image: repeating-linear-gradient(
+        to left,
+        #0f172a 0px,
+        #0f172a 2px,
+        transparent 2px,
+        transparent 4px,
+        #0f172a 4px,
+        #0f172a 5px,
+        transparent 5px,
+        transparent 8px,
+        #0f172a 8px,
+        #0f172a 11px,
+        transparent 11px,
+        transparent 13px
+      );
+    }
+
+    @media print {
+      body > *:not(#printZoneModal) {
+        display: none !important;
+      }
+      #printZoneModal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #printZoneModal .no-print {
+        display: none !important;
+      }
+      #printZoneModal .print-card-box {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+    }

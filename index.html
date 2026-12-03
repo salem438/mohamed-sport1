@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="محمد سبورت" />
+  <title>محمد سبورت | MOHAMED SPORT — كؤوس وميداليات ودروع رياضية</title>
+  <script>
+tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            trophy: {
+              obsidian: '#090D16',
+              navy: '#0F172A',
+              slate: '#1E293B',
+              gold: '#D4AF37',
+              goldBright: '#F59E0B',
+              champagne: '#FDE68A',
+              surface: '#F8FAFC',
+            }
+          },
+          boxShadow: {
+            card: '0 12px 26px -8px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04)',
+            gold: '0 16px 32px -10px rgba(212, 175, 55, 0.4)',
+          }
+        }
+      }
+    };
+</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="font-cairo bg-trophy-surface text-slate-900 selection:bg-trophy-gold selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- SPLASH WELCOME SCREEN                                                -->
+  <!-- ===================================================================== -->
+  <div id="splashScreen" class="fixed inset-0 z-[70] bg-gradient-to-br from-trophy-obsidian via-trophy-navy to-amber-950 text-white flex flex-col items-center justify-center p-5 champ-pattern transition-opacity duration-500">
+    <div class="max-w-md w-full text-center space-y-5 animate-modal-pop">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-trophy-gold via-amber-400 to-amber-700 p-[2px] shadow-gold">
+        <div class="w-full h-full rounded-[22px] bg-trophy-navy flex items-center justify-center text-trophy-gold">
+          <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-4-5V5h4m10 8a5 5 0 004-5V5h-4M7 5h10v4a5 5 0 01-10 0V5z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-trophy-gold/15 border border-trophy-gold/40 text-trophy-champagne text-xs font-extrabold">
+          أهلاً بكم في عالم البطولات والتكريم
+        </span>
+        <h1 id="splashStoreTitle" class="text-2xl sm:text-4xl font-black text-white">محمد سبورت</h1>
+        <p id="splashStoreSub" class="text-xs sm:text-sm font-bold text-trophy-gold">MOHAMED SPORT • كؤوس وميداليات ودروع رياضية</p>
+      </div>
+
+      <div class="w-56 mx-auto h-1.5 rounded-full bg-white/15 overflow-hidden">
+        <div class="h-full bg-gradient-to-l from-trophy-champagne via-trophy-gold to-amber-500 splash-progress-bar"></div>
+      </div>
+
+      <button type="button" onclick="dismissSplash()" class="px-6 py-2.5 rounded-xl bg-trophy-gold hover:bg-trophy-champagne text-slate-950 font-black text-xs sm:text-sm shadow-gold transition active:scale-95">
+        دخول المتجر الآن ←
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP ANNOUNCEMENT BAR                                                  -->
+  <!-- ===================================================================== -->
+  <div class="bg-trophy-navy text-white text-[11px] sm:text-sm py-2 px-3 sm:px-4 border-b border-trophy-gold/30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 font-semibold min-w-0 flex-1">
+        <span class="inline-block w-2 h-2 rounded-full bg-trophy-gold shrink-0"></span>
+        <span class="text-trophy-gold font-extrabold shrink-0">حفر ليزر مخصص:</span>
+        <span id="topBannerText" class="truncate">متاح على الكؤوس والدروع وباقات البطولات • تجهيز سريع لكؤوس وميداليات البطولات</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs shrink-0">
+        <button id="pwaInstallTopBtn" type="button" onclick="triggerPwaInstall()" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black transition">
+          <span>📲</span>
+          <span>تثبيت التطبيق</span>
+        </button>
+        <button type="button" onclick="openAdminGate()" class="px-2.5 sm:px-3 py-1 rounded-lg bg-trophy-gold text-slate-950 font-black hover:bg-trophy-champagne transition">
+          ⚙️ لوحة التحكم
+        </button>
+        <a id="topWhatsappLink" href="https://wa.me/201100181646" target="_blank" rel="noopener noreferrer" class="hidden md:inline hover:text-emerald-300 font-bold transition">
+          واتساب: <span id="topWhatsappNumber">01100181646</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER                                                                -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+      <div class="h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-4">
+
+        <!-- Right: Cart Button (Replaced Sidebar) + Brand Logo -->
+        <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+          <button
+            type="button"
+            onclick="toggleCart(true)"
+            aria-label="سلة المشتريات"
+            class="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-trophy-gold hover:bg-trophy-champagne text-slate-950 transition font-black text-xs sm:text-sm shadow-sm shrink-0 active:scale-95"
+          >
+            <div class="relative flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span class="cart-badge-sync -top-2 -left-2 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-trophy-navy text-trophy-gold text-[10px] font-black flex items-center justify-center border border-white">0</span>
+            </div>
+            <span class="hidden sm:inline">السلة</span>
+            <span class="header-cart-total-sync hidden lg:inline-block bg-slate-950/10 px-2 py-0.5 rounded-md text-xs font-black">0 ج.م</span>
+          </button>
+
+          <a href="#top" class="flex items-center gap-2 min-w-0 group">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-trophy-gold via-amber-500 to-trophy-navy flex items-center justify-center text-white shadow-md shrink-0">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-8a5 5 0 01-4-5V5h4m10 8a5 5 0 004-5V5h-4M7 5h10v4a5 5 0 01-10 0V5z" />
+              </svg>
+            </div>
+            <div class="leading-tight min-w-0">
+              <span id="headerStoreName" class="block text-sm sm:text-xl font-black text-slate-900 truncate">محمد سبورت - كؤوس رياضية</span>
+              <span id="headerStoreSub" class="hidden xs:block sm:block text-[9px] sm:text-[11px] font-bold text-slate-500 truncate">MOHAMED SPORT • TROPHIES & MEDALS</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center: Search Input -->
+        <div class="hidden md:flex flex-1 max-w-md mx-2">
+          <div class="relative w-full">
+            <input
+              id="desktopSearchInput"
+              type="text"
+              oninput="handleSearch(this.value)"
+              placeholder="ابحث بالاسم، الكود (SKU)، الخامة، أو المقاس..."
+              class="w-full bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 text-sm rounded-xl py-2.5 pr-10 pl-9 border border-slate-200 focus:border-trophy-gold focus:ring-4 focus:ring-trophy-gold/15 outline-none transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="handleSearch('')"
+              aria-label="مسح البحث"
+              class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-700 p-1"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Left: Admin + Orders + Wishlist + Prominent Cart Icon -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="openAdminGate()"
+            title="لوحة التحكم"
+            class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-800 border border-slate-200 font-extrabold text-xs transition"
+          >
+            <span>⚙️</span>
+            <span>الإدارة</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openOrdersModal()"
+            title="سجل الطلبات والفواتير"
+            class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="ordersBadge" class="hidden -top-1 -left-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-trophy-navy text-trophy-gold text-[10px] font-black flex items-center justify-center">0</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openWishlistModal()"
+            title="المفضلة"
+            class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-800 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span id="wishlistBadge" class="hidden -top-1 -left-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-trophy-gold text-slate-950 text-[10px] font-black flex items-center justify-center">0</span>
+          </button>
+
+
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="md:hidden pb-2.5">
+        <div class="relative w-full">
+          <input
+            id="mobileSearchInput"
+            type="text"
+            oninput="handleSearch(this.value)"
+            placeholder="ابحث بالاسم، الكود، الخامة، أو المقاس..."
+            class="w-full bg-slate-100 focus:bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl py-2 pr-9 pl-3 border border-slate-200 focus:border-trophy-gold outline-none transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+<!-- ===================================================================== -->
+  <!-- HERO SECTION                                                          -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative overflow-hidden bg-gradient-to-br from-trophy-navy via-trophy-slate to-amber-950 text-white champ-pattern">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div class="lg:col-span-7 space-y-3.5 sm:space-y-4 text-center lg:text-right">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-trophy-gold/15 border border-trophy-gold/40 text-[11px] sm:text-sm font-extrabold text-trophy-gold">
+            <span>🏆</span>
+            <span>كؤوس رياضية • ميداليات • دروع • بورسلين ومعدن وخامات مخصصة</span>
+          </div>
+
+          <h1 id="heroTitle" class="text-2xl sm:text-5xl font-black leading-tight">
+            جوائز البطولات مع
+            <span class="text-transparent bg-clip-text bg-gradient-to-l from-trophy-champagne via-trophy-gold to-amber-500">محمد سبورت</span>
+          </h1>
+
+          <p id="heroSubtitle" class="text-slate-300 text-xs sm:text-base max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            تشكيلة متكاملة من الكؤوس الرياضية والميداليات والدروع والمجسمات مع إدارة كاملة للمخزون والحسابات والخصم والشحن والطباعة وCRM ولوحة تحكم متكاملة.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+            <button type="button" onclick="scrollToCatalog()" class="px-5 py-2.5 sm:py-3 rounded-xl bg-trophy-gold hover:bg-trophy-champagne text-slate-950 font-black text-xs sm:text-sm transition">
+              تصفح المنتجات
+            </button>
+            <button type="button" onclick="openAdminGate()" class="px-5 py-2.5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-trophy-gold/40 text-trophy-champagne font-extrabold text-xs sm:text-sm transition">
+              ⚙️ الدخول للوحة التحكم
+            </button>
+            <button type="button" onclick="triggerPwaInstall()" class="px-4 py-2.5 sm:py-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-extrabold text-xs sm:text-sm transition">
+              📲 تثبيت التطبيق
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-trophy-gold/30 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between text-[11px] sm:text-xs">
+              <span class="px-3 py-1 rounded-full bg-trophy-gold text-slate-950 font-black">إدارة فورية متكاملة</span>
+              <span class="text-emerald-300 font-bold">مخزون • باركود • CRM</span>
+            </div>
+            <div id="heroShowcaseBox" class="rounded-2xl bg-gradient-to-b from-slate-800 via-trophy-navy to-trophy-obsidian p-4 sm:p-5 border border-white/10 text-center"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CATALOG SECTION                                                       -->
+  <!-- ===================================================================== -->
+  <main id="catalogSection" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-14">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
+      <div>
+        <span class="text-xs font-black uppercase tracking-wider text-amber-700">المنتجات والكؤوس والميداليات</span>
+        <h2 id="catalogTitle" class="text-xl sm:text-3xl font-black text-slate-900 mt-0.5">جميع الأصناف المتاحة</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="resultsBadge" class="text-xs font-extrabold px-3 py-2 rounded-xl bg-slate-200/80 text-slate-800">عرض 8 أصناف</span>
+        <select id="sortSelect" onchange="sortProducts(this.value)" aria-label="ترتيب المنتجات" class="bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm font-bold rounded-xl px-3 py-2 outline-none focus:border-trophy-gold cursor-pointer">
+          <option value="featured">الترتيب: الافتراضي</option>
+          <option value="price-asc">السعر: من الأقل للأعلى</option>
+          <option value="price-desc">السعر: من الأعلى للأقل</option>
+          <option value="stock-desc">المخزون: الأعلى كمية</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Tabs (Includes Dynamic Custom Categories) -->
+    <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4"></div>
+
+    <!-- Material & Stock Filter Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+        <span class="text-slate-500 ml-1">الخامة:</span>
+        <div id="materialFilterPills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer select-none">
+        <input id="stockOnlyCheckbox" type="checkbox" onchange="toggleStockOnly(this.checked)" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+        <span>المتوفر بالمخزون فقط</span>
+      </label>
+    </div>
+
+    <!-- Product Cards Grid -->
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12 px-4 bg-white rounded-3xl border border-slate-200 shadow-card mt-4">
+      <div class="text-4xl mb-3">🏆</div>
+      <h3 class="text-lg font-black text-slate-900">لا توجد أصناف مطابقة للبحث أو الفلتر</h3>
+      <p class="text-sm text-slate-500 mt-1">يمكنك إعادة ضبط الفلاتر أو إضافة صنف جديد من لوحة التحكم.</p>
+      <button type="button" onclick="resetAllFilters()" class="mt-4 px-6 py-2.5 rounded-xl bg-trophy-navy hover:bg-trophy-gold text-white hover:text-slate-950 font-extrabold text-sm transition">
+        إعادة ضبط الفلاتر
+      </button>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-trophy-obsidian text-slate-300 pt-10 pb-8 border-t border-trophy-gold/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800 text-xs sm:text-sm">
+        <div class="space-y-2.5">
+          <h3 id="footerStoreName" class="text-lg font-black text-white">محمد سبورت | MOHAMED SPORT</h3>
+          <p id="footerStoreDesc" class="text-slate-400 leading-relaxed">
+            متجر متخصص في الكؤوس الرياضية والميداليات والدروع مع نظام إدارة متكامل للمخزون والحسابات والفواتير والباركود وCRM.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-black text-white mb-3">الأقسام</h4>
+          <ul id="footerCategoryLinks" class="space-y-2"></ul>
+        </div>
+
+        <div>
+          <h4 class="font-black text-white mb-3">النظام والإدارة</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="openAdminGate()" class="hover:text-trophy-gold transition">لوحة التحكم وتسجيل الدخول</button></li>
+            <li><button type="button" onclick="openOrdersModal()" class="hover:text-trophy-gold transition">الفواتير وسجل الطلبات</button></li>
+            <li><button type="button" onclick="openWishlistModal()" class="hover:text-trophy-gold transition">قائمة المفضلة</button></li>
+            <li><button type="button" onclick="triggerPwaInstall()" class="hover:text-trophy-gold transition">تثبيت كتطبيق PWA</button></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-black text-white mb-3">التواصل</h4>
+          <p class="text-slate-400">📱 واتساب: <span id="footerWhatsapp" class="text-trophy-gold font-bold">01100181646</span></p>
+          <p class="text-slate-400">💳 الدفع عند الاستلام • فودافون كاش • إنستا باي</p>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <p>© <span id="footerYear">2026</span> <span id="footerCopyrightStore">محمد سبورت | MOHAMED SPORT</span>. جميع الحقوق محفوظة.</p>
+        <p class="font-bold text-slate-200">تطوير وتصميم: محمد سالم — واتساب: <span id="footerDevWa">01100181646</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR                                          -->
+  <!-- ===================================================================== -->
+  <nav aria-label="شريط التنقل السفلي" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-trophy-navy/95 backdrop-blur-md border-t border-trophy-gold/30 text-white px-2 py-1.5 flex items-center justify-around text-[11px] font-extrabold shadow-2xl">
+    <a href="#top" class="flex flex-col items-center py-1 px-2 rounded-lg hover:text-trophy-gold">
+      <span>🏠</span>
+      <span>الرئيسية</span>
+    </a>
+    <button type="button" onclick="openOrdersModal()" class="flex flex-col items-center py-1 px-2 rounded-lg hover:text-trophy-gold">
+      <span>🧾</span>
+      <span>الفواتير</span>
+    </button>
+    <button type="button" onclick="toggleCart(true)" class="relative flex flex-col items-center py-1 px-3.5 rounded-xl bg-trophy-gold text-slate-950 font-black">
+      <span>🛒</span>
+      <span>السلة (<span id="mobileBottomCartCount">0</span>)</span>
+    </button>
+    <button type="button" onclick="openAdminGate()" class="flex flex-col items-center py-1 px-2 rounded-lg hover:text-trophy-gold">
+      <span>⚙️</span>
+      <span>الإدارة</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER CART DRAWER (CUSTOMER INFO + DISCOUNT + SHIPPING + PAID/REM) -->
+  <!-- ===================================================================== -->
+  <div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 z-50 bg-slate-950/65 opacity-0 pointer-events-none drawer-backdrop"></div>
+
+  <aside
+    id="cartDrawer"
+    aria-label="سلة المشتريات"
+    class="fixed top-0 left-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl -translate-x-full drawer-left flex flex-col"
+  >
+    <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50">
+      <div>
+        <h2 class="font-black text-base text-slate-900">سلة المشتريات والفاتورة</h2>
+        <p id="cartSummaryText" class="text-xs text-slate-500">0 صنف</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="clearCartBtn" type="button" onclick="clearEntireCart()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-black text-xs transition">
+          🗑 إفراغ السلة
+        </button>
+        <button type="button" onclick="toggleCart(false)" aria-label="إغلاق السلة" class="p-2 rounded-xl hover:bg-slate-200 text-slate-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div id="cartItemsList" class="space-y-3"></div>
+
+      <!-- Customer Details inside Cart -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+        <h3 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+          <span>👤</span>
+          <span>بيانات العميل (للفاتورة وكشف الحساب والواتساب)</span>
+        </h3>
+        <div>
+          <label for="cartCustName" class="block text-[11px] font-bold text-slate-600 mb-1">الاسم الكامل *</label>
+          <input id="cartCustName" type="text" oninput="syncCustomerDraft()" placeholder="اكتب اسم العميل..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm outline-none" />
+        </div>
+        <div>
+          <label for="cartCustPhone" class="block text-[11px] font-bold text-slate-600 mb-1">رقم الهاتف / واتساب العميل *</label>
+          <input id="cartCustPhone" type="tel" oninput="syncCustomerDraft()" placeholder="01xxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm outline-none" />
+        </div>
+        <div>
+          <label for="cartCustAddress" class="block text-[11px] font-bold text-slate-600 mb-1">العنوان *</label>
+          <input id="cartCustAddress" type="text" oninput="syncCustomerDraft()" placeholder="المحافظة / المدينة / الشارع / رقم العقار..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm outline-none" />
+        </div>
+        <div>
+          <label for="cartCustNotes" class="block text-[11px] font-bold text-slate-600 mb-1">ملاحظات / حفر ليزر (اختياري)</label>
+          <input id="cartCustNotes" type="text" oninput="syncCustomerDraft()" placeholder="مثال: حفر اسم البطولة على الكأس..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm outline-none" />
+        </div>
+      </div>
+
+      <!-- Discount, Shipping, Paid & Remaining -->
+      <div class="p-4 rounded-2xl bg-amber-50/70 border border-trophy-gold/40 space-y-3">
+        <h3 class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+          <span>🧮</span>
+          <span>الخصم والشحن والمدفوع والمتبقي</span>
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cartDiscountInput" class="block text-[11px] font-bold text-slate-700 mb-1">قيمة الخصم</label>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="cartDiscountInput"
+                type="number"
+                min="0"
+                step="1"
+                value="0"
+                oninput="recalcCartTotals()"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm font-black outline-none"
+              />
+              <select
+                id="cartDiscountType"
+                onchange="recalcCartTotals()"
+                aria-label="نوع الخصم"
+                class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-black outline-none"
+              >
+                <option value="amount">ج.م</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="cartShippingInput" class="block text-[11px] font-bold text-slate-700 mb-1">مصاريف الشحن (ج.م)</label>
+            <input
+              id="cartShippingInput"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              oninput="recalcCartTotals()"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm font-black outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="cartPaidInput" class="text-[11px] font-bold text-slate-800">المدفوع من العميل (ج.م)</label>
+              <button type="button" onclick="payFullNetTotal()" class="text-[10px] font-black text-emerald-700 hover:underline">دفع الكامل</button>
+            </div>
+            <input
+              id="cartPaidInput"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              oninput="recalcCartTotals()"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 focus:border-emerald-600 text-xs sm:text-sm font-black text-emerald-800 outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="cartPaymentSelect" class="block text-[11px] font-bold text-slate-700 mb-1">طريقة الدفع</label>
+            <select id="cartPaymentSelect" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-trophy-gold text-xs font-extrabold outline-none">
+              <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+              <option value="فودافون كاش">فودافون كاش</option>
+              <option value="إنستا باي">إنستا باي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-700">المتبقي على العميل:</span>
+          <span id="cartRemainingDisplay" class="text-sm font-black text-rose-600">0 ج.م</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Totals & Issue Invoice Action -->
+    <div class="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 space-y-2.5">
+      <div class="space-y-1 text-xs">
+        <div class="flex justify-between text-slate-600">
+          <span>إجمالي الأصناف:</span>
+          <span id="cartSubtotalDisplay" class="font-bold text-slate-900">0 ج.م</span>
+        </div>
+        <div class="flex justify-between text-emerald-700">
+          <span>الخصم:</span>
+          <span id="cartDiscountDisplay" class="font-extrabold">- 0 ج.م</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>مصاريف الشحن:</span>
+          <span id="cartShippingDisplay" class="font-bold text-slate-900">0 ج.م</span>
+        </div>
+        <div class="flex justify-between text-emerald-800">
+          <span>المدفوع:</span>
+          <span id="cartPaidSummaryDisplay" class="font-black">0 ج.م</span>
+        </div>
+        <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
+          <span>الصافي المطلوب:</span>
+          <span id="cartNetTotalDisplay" class="text-amber-800 text-lg">0 ج.م</span>
+        </div>
+      </div>
+
+      <button
+        id="issueCartOrderBtn"
+        type="button"
+        onclick="processCartCheckout()"
+        disabled
+        class="w-full py-3.5 rounded-xl bg-trophy-navy hover:bg-trophy-gold disabled:bg-slate-300 disabled:cursor-not-allowed text-white hover:text-slate-950 font-black text-sm transition"
+      >
+        تأكيد الطلب وإصدار الفاتورة
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- PRODUCT DETAILS MODAL                                                 -->
+  <!-- ===================================================================== -->
+  <div id="productDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70" onclick="closeOnBackdrop(event, 'productDetailsModal')">
+    <div id="productDetailsBody" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BARCODE LABEL PRINT MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="barcodeModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/75" onclick="closeOnBackdrop(event, 'barcodeModal')">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print">
+        <div>
+          <span class="text-[11px] font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">ملصقات الباركود</span>
+          <h3 id="barcodeModalTitle" class="text-base sm:text-lg font-black text-slate-900 mt-1">طباعة باركود المنتج</h3>
+        </div>
+        <button type="button" onclick="closeModal('barcodeModal')" aria-label="إغلاق" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs no-print">
+        <label for="barcodeCopiesInput" class="font-extrabold text-slate-700">عدد الملصقات:</label>
+        <input id="barcodeCopiesInput" type="number" min="1" max="40" value="2" oninput="renderBarcodeLabels()" class="w-24 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-black outline-none" />
+        <button type="button" onclick="printBarcodeZone()" class="mr-auto px-4 py-2.5 rounded-xl bg-trophy-navy hover:bg-trophy-gold text-white hover:text-slate-950 font-black transition">
+          🖨️ طباعة الباركود
+        </button>
+      </div>
+
+      <div id="barcodeLabelsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PRINT ZONE MODAL (INVOICE & CRM STATEMENT PRINTING)                   -->
+  <!-- ===================================================================== -->
+  <div id="printZoneModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-slate-950/75" onclick="closeOnBackdrop(event, 'printZoneModal')">
+    <div class="print-card-box bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print">
+        <div>
+          <span id="printZoneTag" class="text-[11px] font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">فاتورة رسمية</span>
+          <h3 id="printZoneHeading" class="text-base sm:text-lg font-black text-slate-900 mt-1">فاتورة الطلب</h3>
+        </div>
+        <button type="button" onclick="closeModal('printZoneModal')" aria-label="إغلاق" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div id="printZoneContent" class="py-4 space-y-3 text-xs sm:text-sm text-slate-800"></div>
+
+      <div id="printZoneActions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-slate-200 no-print"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN LOGIN MODAL (WITH ROLES & PERMISSIONS)                          -->
+  <!-- ===================================================================== -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75" onclick="closeOnBackdrop(event, 'adminLoginModal')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-modal-pop">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-black bg-trophy-navy text-trophy-gold px-2.5 py-0.5 rounded-full">نظام الإدارة والصلاحيات</span>
+          <h3 class="text-lg font-black text-slate-900 mt-1">تسجيل الدخول للوحة التحكم</h3>
+        </div>
+        <button type="button" onclick="closeModal('adminLoginModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <form id="adminLoginForm" class="space-y-4 mt-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-extrabold text-slate-700 mb-1">اختر المستخدم</label>
+          <select id="loginUsername" onchange="onLoginAccountChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-trophy-gold text-xs sm:text-sm font-bold outline-none"></select>
+        </div>
+
+        <div>
+          <label for="loginPasscode" class="block text-xs font-extrabold text-slate-700 mb-1">كلمة المرور / رمز الدخول</label>
+          <input id="loginPasscode" type="password" required placeholder="أدخل كلمة المرور..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-trophy-gold text-sm outline-none" />
+          <p id="loginHintText" class="text-[11px] text-slate-500 mt-1.5"></p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-trophy-navy hover:bg-trophy-gold text-white hover:text-slate-950 font-black text-sm transition">
+          دخول إلى لوحة التحكم
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULL ADMIN DASHBOARD MODAL                                            -->
+  <!-- ===================================================================== -->
+  <div id="adminDashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-950/80" onclick="closeOnBackdrop(event, 'adminDashboardModal')">
+    <div class="bg-slate-50 rounded-3xl max-w-6xl w-full h-[92vh] shadow-2xl animate-modal-pop flex flex-col overflow-hidden border border-trophy-gold/30">
+
+      <!-- Admin Top Bar -->
+      <div class="bg-trophy-navy text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-trophy-gold/30 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-trophy-gold text-slate-950 font-black flex items-center justify-center">⚙️</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-black">لوحة تحكم محمد سبورت</h2>
+            <p class="text-[11px] text-trophy-champagne">
+              المستخدم الحالي: <strong id="activeSessionLabel">—</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-600 text-white text-xs font-extrabold transition">
+            تسجيل خروج
+          </button>
+          <button type="button" onclick="closeModal('adminDashboardModal')" aria-label="إغلاق لوحة التحكم" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0 text-xs font-black">
+        <button type="button" id="adm-tab-products" onclick="switchAdminTab('products')" class="adm-tab px-3.5 py-2 rounded-xl bg-trophy-navy text-trophy-gold shrink-0">📦 المنتجات وإضافة صنف</button>
+        <button type="button" id="adm-tab-inventory" onclick="switchAdminTab('inventory')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">📊 إدارة المخزون</button>
+        <button type="button" id="adm-tab-crm" onclick="switchAdminTab('crm')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">📇 كشف حساب العميل CRM</button>
+        <button type="button" id="adm-tab-reports" onclick="switchAdminTab('reports')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">💰 الحسابات والتقارير</button>
+        <button type="button" id="adm-tab-invoices" onclick="switchAdminTab('invoices')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">🧾 الفواتير والباركود</button>
+        <button type="button" id="adm-tab-roles" onclick="switchAdminTab('roles')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">👥 المستخدمين والصلاحيات</button>
+        <button type="button" id="adm-tab-settings" onclick="switchAdminTab('settings')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">🛠️ إعدادات المتجر</button>
+        <button type="button" id="adm-tab-backup" onclick="switchAdminTab('backup')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-amber-50 shrink-0">💾 نسخ احتياطي واستعادة</button>
+        <button type="button" id="adm-tab-expenses" onclick="switchAdminTab('expenses')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">💸 المصروفات والأرباح</button>
+        <button type="button" id="adm-tab-analytics" onclick="switchAdminTab('analytics')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">📈 الإحصائيات</button>
+        <button type="button" id="adm-tab-shipping" onclick="switchAdminTab('shipping')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🚚 شركات الشحن والتوصيل</button>
+        <button type="button" id="adm-tab-documents" onclick="switchAdminTab('documents')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🗂️ أرشيف المستندات</button>
+        <button type="button" id="adm-tab-orderflow" onclick="switchAdminTab('orderflow')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🚚 متابعة الطلبات</button>
+        <button type="button" id="adm-tab-loyalty" onclick="switchAdminTab('loyalty')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">⭐ ولاء العملاء</button>
+        <button type="button" id="adm-tab-returns" onclick="switchAdminTab('returns')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">↩️ المرتجعات والاستبدال</button>
+        <button type="button" id="adm-tab-quotes" onclick="switchAdminTab('quotes')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">📄 عروض الأسعار</button>
+        <button type="button" id="adm-tab-production" onclick="switchAdminTab('production')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🏭 التصنيع والتجهيز</button>
+        <button type="button" id="adm-tab-treasury" onclick="switchAdminTab('treasury')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🏦 الخزينة وإغلاق اليوم</button>
+        <button type="button" id="adm-tab-activity" onclick="switchAdminTab('activity')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🧾 سجل حركة الموظفين</button>
+        <button type="button" id="adm-tab-customize" onclick="switchAdminTab('customize')" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 shrink-0">🎨 تخصيص الكؤوس والدروع</button>
+      </div>
+
+      <!-- Admin Content Body -->
+      <div id="adminTabContent" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STANDALONE ADD / EDIT PRODUCT PAGE MODAL                              -->
+  <!-- ===================================================================== -->
+  <div id="productFormModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5 bg-slate-950/80" onclick="closeOnBackdrop(event, 'productFormModal')">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl animate-modal-pop max-h-[90vh] overflow-y-auto border border-trophy-gold/30">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <div>
+          <span class="text-[11px] font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">إدارة الأصناف</span>
+          <h3 id="productFormModalTitle" class="text-lg font-black text-slate-900 mt-1">➕ إضافة منتج</h3>
+        </div>
+        <button type="button" onclick="closeProductFormModal()" aria-label="إغلاق" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div id="productFormModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ORDERS & WISHLIST MODALS                                              -->
+  <!-- ===================================================================== -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70" onclick="closeOnBackdrop(event, 'ordersModal')">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl animate-modal-pop max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-lg font-black text-slate-900">🧾 الفواتير وسجل الطلبات</h3>
+        <button type="button" onclick="closeModal('ordersModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div id="ordersList" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70" onclick="closeOnBackdrop(event, 'wishlistModal')">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl animate-modal-pop max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-lg font-black text-slate-900">❤️ قائمة المفضلة</h3>
+        <button type="button" onclick="closeModal('wishlistModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div id="wishlistList" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="fixed bottom-20 md:bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  
+
+  
+
+  
+    <!-- Firebase SDK v13.4.0 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6nGPuJx-EfZF2hKVTgc7ZVmy-aw7IBNQ",
+      authDomain: "mohamed-sport-store-d54ea.firebaseapp.com",
+      projectId: "mohamed-sport-store-d54ea",
+      storageBucket: "mohamed-sport-store-d54ea.firebasestorage.app",
+      messagingSenderId: "608406447179",
+      appId: "1:608406447179:web:d02f90eedb7f03343899ce",
+      measurementId: "G-DE5D6M9NJ3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_e) {}
+    const db = getFirestore(app);
+
+    window.MS_FIREBASE = {
+      db,
+      doc,
+      setDoc,
+      onSnapshot,
+      ready: true
+    };
+    window.dispatchEvent(new Event("ms-firebase-ready"));
+  </script>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
