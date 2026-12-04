@@ -1,0 +1,9 @@
+User-agent: 
+Allow: /
+
+# منع أرشفة الملفات أو المجلدات غير الضرورية إن وجدت مستقبلاً
+Disallow: /admin/
+Disallow: /private/
+
+# رابط خريطة الموقع (تأكد من استبدال الدومين بدومين متجرك الفعلي)
+Sitemap:https://salem438.github.io/mohamed-sport1/sitemap.xml
